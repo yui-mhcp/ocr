@@ -2,7 +2,9 @@
 
 ![Python](https://img.shields.io/badge/python-3.12-blue.svg)
 ![License](https://img.shields.io/badge/licence-AGPL--3.0-green.svg)
-![Version](https://img.shields.io/badge/version-1.1.0-orange.svg)
+![Version](https://img.shields.io/badge/version-1.2.0-orange.svg)
+
+> :warning: **Read-only copy** : this repository is a copy of [companion](https://github.com/yui-mhcp/companion), the main `yui-mhcp` project, specialized in Optical Character Recognition (OCR). It is updated at each release, and keeps its own documentation, notebooks and learning resources. Please open your issues and pull requests in [companion](https://github.com/yui-mhcp/companion/issues) ! :smile:
 
 Check the [CHANGELOG](CHANGELOG.md) file for the latest updates of this project, and the [global CHANGELOG](https://github.com/yui-mhcp/yui-mhcp/blob/main/CHANGELOG.md) for a cross-project overview ! :yum:
 
@@ -55,6 +57,7 @@ Check the [CHANGELOG](CHANGELOG.md) file for the latest updates of this project,
 │   │   └── streaming.py             : OCR over a stream of images
 │   └── weights_converter.py     : utilities to convert weights between different models
 ├── pretrained_models        : pretrained checkpoints (`crnn_en`, `east`, `yolo_coco`)
+├── runtimes                 : model runtimes (`keras`, `transformers`, `ONNX`, `TensorRT`, `TensorRT-LLM` and `llama.cpp`)*
 ├── tests                    : `pytest` suite mirroring the `utils` / `loggers` / model tree*
 ├── utils                    : shared data-processing / keras utilities*
 ├── ocr.ipynb                : notebook demonstrating model creation + OCR features
@@ -69,7 +72,7 @@ Check the [CHANGELOG](CHANGELOG.md) file for the latest updates of this project,
 └── __version__.py           : single-source project version
 ```
 
-\* The `loggers`, `utils` and most of the `tests` tree are the shared foundation maintained in [the data_processing repository](https://github.com/yui-mhcp/data_processing) — check it for more information on these modules.
+\* The `loggers`, `runtimes`, `utils` and most of the `tests` tree are the shared foundation maintained in [companion](https://github.com/yui-mhcp/companion) — check the [data_processing](https://github.com/yui-mhcp/data_processing) repository for more information on the `loggers` and `utils` modules.
 
 Check [the base project](https://github.com/yui-mhcp/base_dl_project) for more information about the `BaseModel` interface, the `architectures` / `custom_train_objects` modules and the general project structure.
 
@@ -97,11 +100,6 @@ Available architectures :
     - [CRNN](https://arxiv.org/abs/1507.05717)
 
 ### Model weights
-
-| Classes   | Dataset   | Architecture  | Trainer   | Weights   |
-| :-------: | :-------: | :-----------: | :-------: | :-------: |
-
-Models should be unzipped in the `pretrained_models/` directory!
 
 The pretrained `CRNN` models come from the [EasyOCR](https://github.com/JaidedAI/EasyOCR) library. Weights are automatically downloaded given the language or the model name, and converted to `keras`! The `easyocr` library is therefore not required, while `pytorch` is required for weights loading (for conversion).
 
@@ -139,25 +137,20 @@ The backend is selected at runtime through the `KERAS_BACKEND` environment varia
 import os
 os.environ['KERAS_BACKEND'] = 'tensorflow'
 
-from models.ocr import ocr
+from models.ocr import CRNN, ocr
+from models.detection import EAST
 
-# Detect the text boxes (EAST) then recognize them (CRNN), on a single image.
-# The pretrained `crnn_en` / `east` weights are downloaded + converted automatically.
+# 1. Create the models (only once, they are then saved in `pretrained_models/`) :
+#   - the `EAST` weights have to be downloaded manually (see the `Model weights` section)
+#   - the `CRNN` weights are downloaded automatically
+detector = EAST(name = 'east', labels = 'text', input_size = (None, None, 3))
+model    = CRNN(name = 'crnn_en', lang = 'english', pretrained_lang = 'english')
+
+# 2. Detect the text boxes (EAST) then recognize them (CRNN), on a single image
 infos = ocr(
     'text.jpg', model = 'crnn_en', detector = 'east', display = True
 )[0]
 print(infos)
-```
-
-You can also build the models explicitly from the `BaseModel` interface :
-
-```python
-from models.detection import EAST
-from models.ocr import CRNN
-
-detector = EAST(nom = 'east', labels = 'text', input_size = (None, None, 3))
-model    = CRNN(nom = 'crnn_en', lang = 'english', pretrained_lang = 'english')
-print(model)
 ```
 
 See the `ocr.ipynb` notebook for the full walkthrough (model creation, detection, recognition, line/paragraph combination and streaming). :smile:

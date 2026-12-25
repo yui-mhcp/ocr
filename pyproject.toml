@@ -58,7 +58,7 @@ dependencies = [
 Homepage = "https://github.com/yui-mhcp"
 Repository = "https://github.com/yui-mhcp/ocr"
 Changelog = "https://github.com/yui-mhcp/ocr/blob/main/CHANGELOG.md"
-Issues = "https://github.com/yui-mhcp/ocr/issues"
+Issues = "https://github.com/yui-mhcp/companion/issues"
 
 [project.optional-dependencies]
 datasets = [
@@ -92,7 +92,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["utils*", "loggers*", "models*", "architectures*", "custom_train_objects*"]
+include = ["utils*", "loggers*", "runtimes*", "models*", "architectures*", "custom_train_objects*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "__version__.__version__" }
@@ -122,7 +122,7 @@ markers = [
 
 [tool.coverage.run]
 branch = true
-source = ["utils", "models", "architectures", "loggers", "custom_train_objects"]
+source = ["utils", "models", "architectures", "loggers", "runtimes", "custom_train_objects"]
 omit = ["tests/*", "*/notebooks/*", "*/pretrained_models/*"]
 
 [tool.coverage.report]
